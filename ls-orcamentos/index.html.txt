@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LS Orçamentos</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+body{font-family:Arial;margin:0;padding:16px;background:#f5f7fb}
+.container{max-width:480px;margin:auto}
+h1{color:#2563eb;text-align:center}
+.card{background:#fff;padding:12px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
+button{width:100%;padding:12px;margin-top:8px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:bold}
+.secondary{background:#10b981}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<h1>LS Orçamentos</h1>
+
+<div class="card">
+<input id="cliente" placeholder="Nome do cliente">
+<input id="desc" placeholder="Descrição do serviço">
+<input id="qtd" type="number" placeholder="Quantidade (m²)">
+<input id="mat" type="number" placeholder="Material (R$)">
+<input id="mao" type="number" placeholder="Mão de obra (R$)">
+<input id="out" type="number" placeholder="Outros custos (R$)">
+<input id="margem" type="number" value="30" placeholder="Margem (%)">
+<button onclick="salvarCliente()">Salvar Cliente</button>
+</div>
+
+<div class="card">
+<p id="total"></p>
+<p id="final"></p>
+</div>
+
+<button onclick="copiar()">Copiar Orçamento</button>
+<button class="secondary" onclick="whats()">Enviar no WhatsApp</button>
+<button onclick="window.print()">Gerar PDF</button>
+
+</div>
+
+<script>
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js');
+}
+
+function calc(){
+ let mat=+matEl.value||0, mao=+maoEl.value||0, out=+outEl.value||0, m=+margemEl.value||0;
+ let total=mat+mao+out;
+ let final=total*(1+m/100);
+ totalEl.innerText="Custo: R$ "+total.toFixed(2);
+ finalEl.innerText="Preço final: R$ "+final.toFixed(2);
+ return {total,final}
+}
+
+function texto(){
+ let c=clienteEl.value;
+ let d=descEl.value;
+ let q=qtdEl.value;
+ let {total,final}=calc();
+
+ return `LS Pinturas e Reformas
+
+Cliente: ${c}
+Serviço: ${d}
+Quantidade: ${q} m²
+
+Custo: R$ ${total.toFixed(2)}
+Preço final: R$ ${final.toFixed(2)}
+`;
+}
+
+function copiar(){
+ navigator.clipboard.writeText(texto());
+ alert("Copiado!");
+}
+
+function whats(){
+ let t=encodeURIComponent(texto());
+ window.open("https://wa.me/?text="+t,"_blank");
+}
+
+function salvarCliente(){
+ let c=clienteEl.value;
+ let lista=JSON.parse(localStorage.getItem("clientes")||"[]");
+ lista.push(c);
+ localStorage.setItem("clientes",JSON.stringify(lista));
+ alert("Cliente salvo!");
+}
+
+const clienteEl=document.getElementById("cliente");
+const descEl=document.getElementById("desc");
+const qtdEl=document.getElementById("qtd");
+const matEl=document.getElementById("mat");
+const maoEl=document.getElementById("mao");
+const outEl=document.getElementById("out");
+const margemEl=document.getElementById("margem");
+const totalEl=document.getElementById("total");
+const finalEl=document.getElementById("final");
+
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));
+</script>
+
+</body>
+</html>
